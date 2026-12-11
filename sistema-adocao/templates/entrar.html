@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Entrar | Amigo Animal</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <header class="topo"><a class="marca" href="{{ url_for('index') }}"><span class="marca-icone">♥</span> Amigo Animal</a><a href="{{ url_for('index') }}" class="topo-legenda">Ver animais</a></header>
+  <main class="auth-container">
+    <section class="auth-card">
+      <p class="sobretitulo">BEM-VINDO DE VOLTA</p><h1>Entrar</h1><p class="subtitulo">Acesse sua conta para publicar ou adotar um animal.</p>
+      {% with mensagens = get_flashed_messages(with_categories=true) %}{% if mensagens %}<div class="mensagens">{% for categoria, mensagem in mensagens %}<p class="alerta {{ categoria }}">{{ mensagem }}</p>{% endfor %}</div>{% endif %}{% endwith %}
+      <form method="post" class="formulario auth-form">
+        <input type="hidden" name="_csrf_token" value="{{ csrf_token }}">
+        <label for="identificador">Nome de usuário ou e-mail</label><input id="identificador" name="identificador" type="text" autocomplete="username" maxlength="254" required>
+        <label for="senha">Senha</label><input id="senha" name="senha" type="password" autocomplete="current-password" required>
+        <button class="botao botao-principal" type="submit">Entrar</button>
+      </form>
+      <p class="auth-alternativa">Ainda não tem conta? <a href="{{ url_for('criar_conta') }}">Criar conta</a></p>
+    </section>
+  </main>
+</body>
+</html>

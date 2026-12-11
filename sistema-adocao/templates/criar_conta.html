@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Criar conta | Amigo Animal</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <header class="topo"><a class="marca" href="{{ url_for('index') }}"><span class="marca-icone">♥</span> Amigo Animal</a><a href="{{ url_for('index') }}" class="topo-legenda">Ver animais</a></header>
+  <main class="auth-container">
+    <section class="auth-card">
+      <p class="sobretitulo">FAÇA PARTE DA REDE DE ADOÇÃO</p><h1>Criar conta</h1><p class="subtitulo">Com uma conta, você pode publicar e adotar animais.</p>
+      {% with mensagens = get_flashed_messages(with_categories=true) %}{% if mensagens %}<div class="mensagens">{% for categoria, mensagem in mensagens %}<p class="alerta {{ categoria }}">{{ mensagem }}</p>{% endfor %}</div>{% endif %}{% endwith %}
+      <form method="post" class="formulario auth-form">
+        <input type="hidden" name="_csrf_token" value="{{ csrf_token }}">
+        <label for="nome_usuario">Nome de usuário</label><input id="nome_usuario" name="nome_usuario" type="text" minlength="3" maxlength="30" autocomplete="username" required>
+        <p class="ajuda-campo">3 a 30 caracteres: letras, números, ponto, hífen ou sublinhado.</p>
+        <label for="email">E-mail</label><input id="email" name="email" type="email" maxlength="254" autocomplete="email" required>
+        <label for="senha">Senha</label><input id="senha" name="senha" type="password" minlength="8" maxlength="128" autocomplete="new-password" required>
+        <p class="ajuda-campo">Use de 8 a 128 caracteres.</p>
+        <button class="botao botao-principal" type="submit">Criar conta</button>
+      </form>
+      <p class="auth-alternativa">Já tem conta? <a href="{{ url_for('entrar') }}">Entrar</a></p>
+    </section>
+  </main>
+</body>
+</html>

@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Painel de cadastro e acompanhamento de animais para adoção.">
+  <title>Amigo Animal | Cadastro para adoção</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <header class="topo">
+    <a class="marca" href="{{ url_for('index') }}"><span class="marca-icone">♥</span> Amigo Animal</a>
+    <nav class="nav-conta" aria-label="Conta">
+      {% if current_user %}
+        <a href="{{ url_for('minha_conta') }}">Minha Conta</a>
+        <form method="post" action="{{ url_for('sair') }}"><input type="hidden" name="_csrf_token" value="{{ csrf_token }}"><button class="botao botao-sair" type="submit">Sair</button></form>
+      {% else %}
+        <a href="{{ url_for('entrar') }}">Entrar</a><a class="botao botao-principal nav-criar" href="{{ url_for('criar_conta') }}">Criar conta</a>
+      {% endif %}
+    </nav>
+  </header>
+
+  <main class="container">
+    <section class="boas-vindas">
+      <div><p class="sobretitulo">CUIDADO QUE ENCONTRA UM LAR</p><h1>Animais para adoção</h1>
+      <p class="subtitulo">Conheça os animais que estão esperando por uma família.</p></div>
+    </section>
+
+    <section class="resumo" aria-label="Resumo dos cadastros">
+      <article class="resumo-card"><span class="resumo-icone">🐾</span><div><span class="resumo-rotulo">Cadastrados</span><strong>{{ contadores.total }}</strong></div></article>
+      <article class="resumo-card"><span class="resumo-icone">🏠</span><div><span class="resumo-rotulo">Disponíveis</span><strong>{{ contadores.disponiveis }}</strong></div></article>
+      <article class="resumo-card"><span class="resumo-icone">💛</span><div><span class="resumo-rotulo">Adotados</span><strong>{{ contadores.adotados }}</strong></div></article>
+    </section>
+
+    {% with mensagens = get_flashed_messages(with_categories=true) %}
+      {% if mensagens %}<div class="mensagens" role="status">{% for categoria, mensagem in mensagens %}<p class="alerta {{ categoria }}">{{ mensagem }}</p>{% endfor %}</div>{% endif %}
+    {% endwith %}
+
+    <div class="layout">
+      <aside class="painel-formulario">
+        {% if current_user %}
+          <div class="titulo-painel"><span class="titulo-icone">＋</span><div><h2>Oferecer animal</h2><p>Publique para encontrar um novo lar</p></div></div>
+          <form method="post" action="{{ url_for('index') }}" class="formulario">
+            <input type="hidden" name="_csrf_token" value="{{ csrf_token }}">
+            <label for="nome">Nome</label><input id="nome" name="nome" type="text" maxlength="80" placeholder="Ex.: Mel" required>
+            <div class="campos-duplos">
+              <div><label for="especie-nova">Espécie</label><select id="especie-nova" name="especie" required><option value="" disabled selected>Selecione</option><option>Cachorro</option><option>Gato</option></select></div>
+              <div><label for="idade">Idade (anos)</label><input id="idade" name="idade" type="number" min="0" max="100" step="1" placeholder="Ex.: 2" required></div>
+            </div>
+            <label for="porte-novo">Porte</label><select id="porte-novo" name="porte" required><option value="" disabled selected>Selecione o porte</option><option>Pequeno</option><option>Médio</option><option>Grande</option></select>
+            <label for="descricao">Descrição <span class="opcional">(opcional)</span></label><textarea id="descricao" name="descricao" maxlength="500" rows="4" placeholder="Conte um pouco sobre a personalidade do animal..."></textarea>
+            <button class="botao botao-principal" type="submit">＋ &nbsp; Publicar animal</button>
+          </form>
+        {% else %}
+          <div class="titulo-painel"><span class="titulo-icone">＋</span><div><h2>Oferecer animal</h2><p>Ajude um animal a encontrar um lar</p></div></div>
+          <div class="entrar-chamada"><p>Entre ou crie uma conta para publicar um animal e acompanhar suas adoções.</p><a class="botao botao-principal" href="{{ url_for('entrar') }}">Entrar</a><a class="link-criar" href="{{ url_for('criar_conta') }}">Ainda não tem conta? Criar conta</a></div>
+        {% endif %}
+      </aside>
+
+      <section class="lista-painel" aria-labelledby="titulo-lista">
+        <div class="lista-cabecalho"><div><h2 id="titulo-lista">Nossos animais</h2><p>Encontre seu novo melhor amigo</p></div><span class="resultado">{{ animais|length }} resultado{% if animais|length != 1 %}s{% endif %}</span></div>
+        <form class="filtros" method="get" action="{{ url_for('index') }}">
+          <div class="busca-wrap"><span aria-hidden="true">⌕</span><input type="search" name="busca" value="{{ busca }}" placeholder="Buscar pelo nome..." aria-label="Buscar pelo nome"></div>
+          <select name="especie" aria-label="Filtrar por espécie"><option value="">Todas as espécies</option>{% for item in ['Cachorro', 'Gato'] %}<option value="{{ item }}" {% if especie_selecionada == item %}selected{% endif %}>{{ item }}s</option>{% endfor %}</select>
+          <select name="situacao" aria-label="Filtrar por situação"><option value="todos" {% if situacao_selecionada == 'todos' %}selected{% endif %}>Todas as situações</option><option value="disponiveis" {% if situacao_selecionada == 'disponiveis' %}selected{% endif %}>Disponíveis</option><option value="adotados" {% if situacao_selecionada == 'adotados' %}selected{% endif %}>Adotados</option></select>
+          <button class="botao botao-filtrar" type="submit">Filtrar</button>
+        </form>
+
+        {% if animais %}
+          <div class="grade-animais">
+          {% for animal in animais %}
+            <article class="animal-card {% if animal.adotado %}animal-adotado{% endif %}">
+              <div class="animal-ilustracao {{ 'gato' if animal.especie == 'Gato' else 'cachorro' }}" aria-hidden="true">{{ '🐱' if animal.especie == 'Gato' else '🐶' }}</div>
+              <div class="animal-conteudo">
+                <div class="animal-titulo"><h3>{{ animal.nome }}</h3><span class="status {{ 'status-adotado' if animal.adotado else 'status-disponivel' }}">{{ 'Adotado' if animal.adotado else 'Disponível' }}</span></div>
+                <p class="animal-detalhes">{{ animal.especie }} <span>·</span> {{ animal.idade }} {% if animal.idade == 1 %}ano{% else %}anos{% endif %} <span>·</span> Porte {{ animal.porte|lower }}</p>
+                <p class="animal-publicador">Publicado por <strong>{{ animal.publicador_nome or 'Conta anterior' }}</strong></p>
+                {% if animal.descricao %}<p class="animal-descricao">{{ animal.descricao }}</p>{% endif %}
+                {% if animal.adotado and animal.data_adocao %}<p class="animal-publicador">Adoção registrada em {{ animal.data_adocao }}</p>{% endif %}
+                <div class="acoes">
+                  {% if not animal.adotado %}
+                    {% if not current_user %}<a class="botao botao-adotar" href="{{ url_for('entrar') }}">Entre para adotar</a>
+                    {% elif current_user.id == animal.usuario_publicador_id %}<span class="aviso-proprietario">Seu anúncio</span>
+                    {% else %}<form method="post" action="{{ url_for('adotar', animal_id=animal.id) }}"><input type="hidden" name="_csrf_token" value="{{ csrf_token }}"><button class="botao botao-adotar" type="submit">Adotar</button></form>{% endif %}
+                  {% endif %}
+                  {% if current_user and current_user.id == animal.usuario_publicador_id %}
+                    <form method="post" action="{{ url_for('remover', animal_id=animal.id) }}" onsubmit="return confirm('Remover este anúncio?');"><input type="hidden" name="_csrf_token" value="{{ csrf_token }}"><button class="botao botao-remover" type="submit" aria-label="Remover {{ animal.nome }}">Remover</button></form>
+                  {% endif %}
+                </div>
+                {% if current_user and current_user.id == animal.usuario_publicador_id %}<details class="editar-detalhes">
+                  <summary>Editar cadastro</summary>
+                  <form method="post" action="{{ url_for('editar', animal_id=animal.id) }}" class="editar-formulario">
+                    <input type="hidden" name="_csrf_token" value="{{ csrf_token }}">
+                    <label>Nome<input name="nome" type="text" maxlength="80" value="{{ animal.nome }}" required></label>
+                    <div class="campos-duplos">
+                      <label>Espécie<select name="especie" required><option value="Cachorro" {% if animal.especie == 'Cachorro' %}selected{% endif %}>Cachorro</option><option value="Gato" {% if animal.especie == 'Gato' %}selected{% endif %}>Gato</option></select></label>
+                      <label>Idade (anos)<input name="idade" type="number" min="0" max="100" step="1" value="{{ animal.idade }}" required></label>
+                    </div>
+                    <label>Porte<select name="porte" required>{% for porte_opcao in ['Pequeno', 'Médio', 'Grande'] %}<option value="{{ porte_opcao }}" {% if animal.porte == porte_opcao %}selected{% endif %}>{{ porte_opcao }}</option>{% endfor %}</select></label>
+                    <label>Descrição<textarea name="descricao" maxlength="500" rows="3">{{ animal.descricao }}</textarea></label>
+                    <button class="botao botao-adotar" type="submit">Salvar alterações</button>
+                  </form>
+                </details>{% endif %}
+              </div>
+            </article>
+          {% endfor %}
+          </div>
+        {% else %}
+          <div class="vazio"><span>🐾</span><h3>Nenhum animal encontrado</h3><p>Experimente mudar os filtros ou cadastre um novo animal.</p></div>
+        {% endif %}
+      </section>
+    </div>
+  </main>
+  <footer>Amigo Animal <span>·</span> Cada adoção transforma duas vidas.</footer>
+</body>
+</html>

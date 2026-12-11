@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Minha Conta | Amigo Animal</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <header class="topo">
+    <a class="marca" href="{{ url_for('index') }}"><span class="marca-icone">♥</span> Amigo Animal</a>
+    <nav class="nav-conta" aria-label="Conta"><a href="{{ url_for('index') }}">Ver animais</a><form method="post" action="{{ url_for('sair') }}"><input type="hidden" name="_csrf_token" value="{{ csrf_token }}"><button class="botao botao-sair" type="submit">Sair</button></form></nav>
+  </header>
+  <main class="container conta-container">
+    <section class="boas-vindas"><p class="sobretitulo">ÁREA PESSOAL</p><h1>Minha Conta</h1><p class="subtitulo">Seus dados e sua atividade na rede de adoção.</p></section>
+    {% with mensagens = get_flashed_messages(with_categories=true) %}{% if mensagens %}<div class="mensagens">{% for categoria, mensagem in mensagens %}<p class="alerta {{ categoria }}">{{ mensagem }}</p>{% endfor %}</div>{% endif %}{% endwith %}
+    <section class="dados-conta"><div><span>Nome de usuário</span><strong>{{ current_user.nome_usuario }}</strong></div><div><span>E-mail</span><strong>{{ current_user.email }}</strong></div></section>
+    <section class="secao-conta"><div class="lista-cabecalho"><div><h2>Animais publicados</h2><p>Anúncios feitos pela sua conta</p></div><span class="resultado">{{ publicados|length }}</span></div>
+      {% if publicados %}<div class="lista-conta">{% for animal in publicados %}<article class="item-conta"><div><strong>{{ animal.nome }}</strong><span>{{ animal.especie }} · {{ animal.idade }} {% if animal.idade == 1 %}ano{% else %}anos{% endif %} · {{ animal.porte }}</span></div><span class="status {{ 'status-adotado' if animal.adotado else 'status-disponivel' }}">{{ animal.situacao }}</span></article>{% endfor %}</div>{% else %}<p class="conta-vazia">Você ainda não publicou animais. <a href="{{ url_for('index') }}">Oferecer um animal</a>.</p>{% endif %}
+    </section>
+    <section class="secao-conta"><div class="lista-cabecalho"><div><h2>Animais adotados por você</h2><p>Animais que encontraram um novo lar com sua ajuda</p></div><span class="resultado">{{ adotados|length }}</span></div>
+      {% if adotados %}<div class="lista-conta">{% for animal in adotados %}<article class="item-conta"><div><strong>{{ animal.nome }}</strong><span>Publicado por {{ animal.publicador_nome or 'Conta anterior' }}{% if animal.data_adocao %} · Adoção em {{ animal.data_adocao }}{% endif %}</span></div><span class="status status-adotado">Adotado</span></article>{% endfor %}</div>{% else %}<p class="conta-vazia">Você ainda não adotou animais. <a href="{{ url_for('index') }}">Conheça os disponíveis</a>.</p>{% endif %}
+    </section>
+  </main>
+</body>
+</html>
