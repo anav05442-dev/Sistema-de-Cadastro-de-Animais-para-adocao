@@ -107,16 +107,3 @@ python app.py
 
 Abra <http://127.0.0.1:5000>. Na primeira inicialização após a atualização, a migração e o backup são feitos automaticamente. Para encerrar, pressione `Ctrl+C`. Para invalidar sessões anteriores, gere uma nova chave.
 
-## Integrantes e instituição
-
-- **Integrantes:** ______________________________________________
-- **Instituição:** Instituto Federal do Maranhão (IFMA)
-- **Curso:** ____________________________________________________
-- **Turma:** ____________________________________________________
-
-## Documentação
-
-- [`docs/documentacao-tecnica.md`](docs/documentacao-tecnica.md)
-- [`docs/roteiro-apresentacao.md`](docs/roteiro-apresentacao.md)
-- [`docs/checklist-final.md`](docs/checklist-final.md)
-- [`docs/diagrama-uml.md`](docs/diagrama-uml.md)
